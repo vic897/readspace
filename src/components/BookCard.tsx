@@ -80,7 +80,7 @@ export default function BookCard({
           style={{
             width: 60,
             height: 88,
-            borderRadius: "8px",
+            borderRadius: "var(--radius-md)",
             overflow: "hidden",
             flexShrink: 0,
             background: "var(--bg-input)",
@@ -90,8 +90,8 @@ export default function BookCard({
           {book.thumbnail ? (
             <Image src={book.thumbnail} alt={book.title} fill style={{ objectFit: "cover" }} unoptimized />
           ) : (
-            <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--gradient-purple)" }}>
-              <BookOpen size={20} color="white" />
+            <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--gradient-accent)" }}>
+              <BookOpen size={20} color="var(--bg-ivory)" />
             </div>
           )}
         </div>
@@ -131,6 +131,7 @@ export default function BookCard({
           background: "var(--bg-input)",
           position: "relative",
           overflow: "hidden",
+          borderRadius: "var(--radius-md) var(--radius-md) 0 0",
         }}
       >
         {book.thumbnail ? (
@@ -150,12 +151,12 @@ export default function BookCard({
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              background: "var(--gradient-purple)",
+              background: "var(--gradient-accent)",
               gap: 8,
             }}
           >
-            <BookOpen size={40} color="rgba(255,255,255,0.8)" />
-            <span style={{ color: "rgba(255,255,255,0.6)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px" }}>No Cover</span>
+            <BookOpen size={40} color="var(--bg-ivory)" />
+            <span style={{ color: "var(--bg-ivory)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", opacity: 0.8 }}>No Cover</span>
           </div>
         )}
 
@@ -165,13 +166,13 @@ export default function BookCard({
             position: "absolute",
             top: 10,
             left: 10,
-            background: book.source === "google" ? "rgba(37,99,235,0.85)" : "rgba(124,58,237,0.85)",
+            background: "var(--accent-walnut)",
             backdropFilter: "blur(8px)",
-            borderRadius: "6px",
+            borderRadius: "var(--radius-sm)",
             padding: "3px 8px",
             fontSize: "10px",
             fontWeight: 700,
-            color: "white",
+            color: "var(--bg-ivory)",
             textTransform: "uppercase",
             letterSpacing: "0.5px",
           }}
@@ -187,17 +188,17 @@ export default function BookCard({
             position: "absolute",
             top: 10,
             right: 10,
-            background: "rgba(0,0,0,0.6)",
+            background: "var(--bg-card)",
             backdropFilter: "blur(8px)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: "8px",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius-md)",
             padding: "6px",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: isSaved ? "#f59e0b" : "white",
-            transition: "all 0.2s",
+            color: isSaved ? "var(--accent-gold)" : "var(--text-secondary)",
+            transition: "all var(--transition-fast)",
           }}
           title={isSaved ? "Remove from library" : "Save to library"}
         >
@@ -207,18 +208,20 @@ export default function BookCard({
 
       {/* Info */}
       <div
-        style={{ padding: "16px", flex: 1, display: "flex", flexDirection: "column", gap: 8 }}
+        style={{ padding: "16px", flex: 1, display: "flex", flexDirection: "column", gap: 8, background: "var(--bg-card)", borderRadius: "0 0 var(--radius-md) var(--radius-md)", border: "1px solid var(--border)", borderTop: "none" }}
         onClick={() => onReadClick?.(book)}
       >
         <h3
           style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
             fontSize: "15px",
-            fontWeight: 700,
+            fontWeight: 600,
             lineHeight: 1.3,
             display: "-webkit-box",
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
+            color: "var(--text-primary)",
           }}
         >
           {book.title}
@@ -253,11 +256,11 @@ export default function BookCard({
             <span
               style={{
                 fontSize: "11px",
-                background: "rgba(124,58,237,0.15)",
-                color: "var(--brand-purple-light)",
+                background: "var(--warning-bg)",
+                color: "var(--accent-walnut)",
                 padding: "2px 8px",
-                borderRadius: "99px",
-                border: "1px solid rgba(124,58,237,0.2)",
+                borderRadius: "var(--radius-full)",
+                border: "1px solid var(--accent-bronze)",
               }}
             >
               {book.categories[0]}
@@ -266,9 +269,21 @@ export default function BookCard({
         </div>
 
         <button
-          className="btn-primary"
           onClick={(e) => { e.stopPropagation(); onReadClick?.(book); }}
-          style={{ width: "100%", justifyContent: "center", padding: "9px", fontSize: "13px", marginTop: 8 }}
+          style={{
+            width: "100%",
+            justifyContent: "center",
+            padding: "9px",
+            fontSize: "13px",
+            marginTop: 8,
+            background: "var(--accent-walnut)",
+            color: "var(--bg-ivory)",
+            border: "none",
+            borderRadius: "var(--radius-md)",
+            cursor: "pointer",
+            fontWeight: 600,
+            transition: "all var(--transition-fast)",
+          }}
         >
           <BookOpen size={14} />
           Read / Preview

@@ -29,16 +29,23 @@ const UserSchema = new Schema<IUser>(
       required: [true, "Name is required"],
       trim: true,
     },
-    savedBooks: [{ type: String }], // external book IDs
+    savedBooks: [{ type: String }], // External book IDs
     joinedCommunities: [
-      { type: Schema.Types.ObjectId, ref: "Community" },
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Community",
+      },
     ],
     avatar: {
       type: String,
       default: "",
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
-export default models.User || mongoose.model<IUser>("User", UserSchema);
+const User = models.User || mongoose.model<IUser>("User", UserSchema);
+
+export default User;

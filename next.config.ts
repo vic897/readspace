@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "www.googleapis.com" },
     ],
   },
+  allowedDevOrigins: ["127.0.0.1"],
+  turbopack: {},
   // Allow socket.io to work
   webpack: (config) => {
     config.externals.push({
