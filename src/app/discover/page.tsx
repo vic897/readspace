@@ -86,13 +86,13 @@ export default function DiscoverPage() {
     setSearched(true);
     
     try {
-      const response = await axios.get("/api/search", {
+      const response = await axios.get("/api/books/search", {
         params: {
-          q: searchQuery,
+          q: searchQuery.trim(),
           source: searchSource,
         },
       });
-      setBooks(response.data.results || []);
+      setBooks(response.data.data?.books || []);
     } catch (err) {
       console.error("Search error:", err);
       setError("Failed to search for books. Please try again.");

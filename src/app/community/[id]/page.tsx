@@ -45,6 +45,7 @@ export default function CommunityRoomPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [joining, setJoining] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [connected, setConnected] = useState(false);
 
@@ -53,6 +54,9 @@ export default function CommunityRoomPage() {
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+
+  // Check if current user belongs to this community
+  const isMember = community?.members?.some((m: any) => String(m._id || m) === user?.id) ?? false;
 
   // Fetch community info
   const fetchCommunity = useCallback(async () => {
@@ -66,24 +70,55 @@ export default function CommunityRoomPage() {
     }
   }, [communityId]);
 
-  // Fetch message history
+  // Fetch message history (guarded by membership)
   const fetchMessages = useCallback(async () => {
     if (!token) return;
     try {
       const { data } = await axios.get(`/api/messages/${communityId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      setMessages(data.data.messages || []);
-    } catch (err) {
-      console.error("Fetch messages:", err);
+      setMessages(data.data?.messages || []);
+    } catch (err: any) {
+      if (err.response?.status !== 403) {
+        console.error("Fetch messages:", err);
+      }
     } finally {
       setLoading(false);
     }
   }, [communityId, token]);
 
-  // Socket setup
+  const handleJoinCommunity = async () => {
+    if (!token || joining) return;
+    setJoining(true);
+    try {
+      const { data } = await axios.post(
+        `/api/community/${communityId}/join`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (data.success) {
+        if (community && user) {
+          setCommunity({
+            ...community,
+            members: [...community.members, user.id],
+          });
+        }
+        useAuthStore.getState().updateJoinedCommunities([
+          ...(user?.joinedCommunities || []),
+          communityId,
+        ]);
+        fetchMessages();
+      }
+    } catch (err) {
+      console.error("Join community error:", err);
+    } finally {
+      setJoining(false);
+    }
+  };
+
+  // Socket setup with authenticated handshake
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || !token) return;
 
     const socketUrl =
       process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
@@ -91,6 +126,8 @@ export default function CommunityRoomPage() {
     socket = io(socketUrl, {
       path: "/api/socket",
       transports: ["websocket", "polling"],
+      auth: { token },
+      withCredentials: true,
     });
 
     socket.on("connect", () => {
@@ -114,7 +151,7 @@ export default function CommunityRoomPage() {
       socket?.disconnect();
       socket = null;
     };
-  }, [communityId, isAuthenticated]);
+  }, [communityId, isAuthenticated, token]);
 
   useEffect(() => {
     fetchCommunity();
@@ -126,7 +163,7 @@ export default function CommunityRoomPage() {
   }, [messages]);
 
   const sendMessage = async () => {
-    if (!input.trim() || sending || !token || !user) return;
+    if (!input.trim() || sending || !token || !user || !isMember) return;
     const text = input.trim();
     setInput("");
     setSending(true);
@@ -138,14 +175,12 @@ export default function CommunityRoomPage() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // The server broadcasts via socket; also add optimistically if socket missed
+      // The REST API route authoritatively broadcasts via global.io
+      // Optimistically add to state if not already delivered
       const msg = data.data.message;
       setMessages((prev) =>
         prev.some((m) => m._id === msg._id) ? prev : [...prev, msg]
       );
-
-      // Also emit via socket so other clients see it immediately
-      socket?.emit("send-message", { communityId, message: msg });
     } catch (err) {
       console.error("Send message:", err);
       // Restore input on error
@@ -435,60 +470,105 @@ export default function CommunityRoomPage() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input */}
-        <div
-          className="glass"
-          style={{
-            padding: "14px 24px",
-            borderTop: "1px solid var(--border)",
-            flexShrink: 0,
-          }}
-        >
+        {/* Input / Join Banner */}
+        {!isMember ? (
           <div
             style={{
+              padding: "16px 24px",
+              background: "var(--warning-bg)",
+              borderTop: "1px solid var(--accent-bronze)",
               display: "flex",
-              gap: 10,
               alignItems: "center",
-              background: "var(--bg-card)",
-              border: "1px solid var(--border-strong)",
-              borderRadius: 14,
-              padding: "8px 8px 8px 16px",
+              justifyContent: "space-between",
+              flexShrink: 0,
+              gap: 16,
             }}
           >
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  sendMessage();
-                }
-              }}
-              placeholder={`Message #${community?.name || "community"}...`}
-              style={{
-                flex: 1,
-                background: "transparent",
-                border: "none",
-                outline: "none",
-                color: "var(--text-primary)",
-                fontSize: 14,
-                fontFamily: "inherit",
-              }}
-            />
+            <div>
+              <p style={{ fontWeight: 600, fontSize: 14, color: "var(--accent-walnut)", marginBottom: 2 }}>
+                Join this community to participate
+              </p>
+              <p style={{ fontSize: 12, color: "var(--text-muted)", margin: 0 }}>
+                Members can view the message history and participate in real-time discussion.
+              </p>
+            </div>
             <button
-              onClick={sendMessage}
-              disabled={!input.trim() || sending}
+              onClick={handleJoinCommunity}
+              disabled={joining}
               className="btn-primary"
-              style={{ padding: "9px", borderRadius: 10, flexShrink: 0 }}
+              style={{
+                padding: "8px 20px",
+                fontSize: 13,
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                flexShrink: 0,
+                cursor: joining ? "not-allowed" : "pointer",
+              }}
             >
-              {sending ? (
-                <Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} />
+              {joining ? (
+                <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />
               ) : (
-                <Send size={16} />
+                <Users size={14} />
               )}
+              {joining ? "Joining..." : "Join Community"}
             </button>
           </div>
-        </div>
+        ) : (
+          <div
+            className="glass"
+            style={{
+              padding: "14px 24px",
+              borderTop: "1px solid var(--border)",
+              flexShrink: 0,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                gap: 10,
+                alignItems: "center",
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-strong)",
+                borderRadius: 14,
+                padding: "8px 8px 8px 16px",
+              }}
+            >
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                  }
+                }}
+                placeholder={`Message #${community?.name || "community"}...`}
+                style={{
+                  flex: 1,
+                  background: "transparent",
+                  border: "none",
+                  outline: "none",
+                  color: "var(--text-primary)",
+                  fontSize: 14,
+                  fontFamily: "inherit",
+                }}
+              />
+              <button
+                onClick={sendMessage}
+                disabled={!input.trim() || sending}
+                className="btn-primary"
+                style={{ padding: "9px", borderRadius: 10, flexShrink: 0 }}
+              >
+                {sending ? (
+                  <Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} />
+                ) : (
+                  <Send size={16} />
+                )}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>

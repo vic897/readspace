@@ -24,23 +24,23 @@ const DEFAULT_SECTIONS: FooterSection[] = [
     links: [
       { label: 'Browse Books', href: '/discover' },
       { label: 'Communities', href: '/community' },
-      { label: 'Featured', href: '/featured' },
+      { label: 'My Library', href: '/library' },
     ],
   },
   {
-    title: 'Resources',
+    title: 'Platform',
     links: [
-      { label: 'About Us', href: '/about' },
-      { label: 'Help Center', href: '/help' },
-      { label: 'Privacy Policy', href: '/privacy' },
+      { label: 'AI Companion', href: '/chat' },
+      { label: 'Explore Classics', href: '/discover' },
+      { label: 'Reading Groups', href: '/community' },
     ],
   },
   {
-    title: 'Connect',
+    title: 'Liberium',
     links: [
-      { label: 'Twitter', href: 'https://twitter.com' },
-      { label: 'GitHub', href: 'https://github.com' },
-      { label: 'Contact', href: '/contact' },
+      { label: 'Home', href: '/' },
+      { label: 'Discover', href: '/discover' },
+      { label: 'Library', href: '/library' },
     ],
   },
 ];
@@ -48,7 +48,7 @@ const DEFAULT_SECTIONS: FooterSection[] = [
 export default function Footer({
   sections = DEFAULT_SECTIONS,
   socialLinks,
-  copyright = '© 2024 Libarium. All rights reserved.',
+  copyright = '© 2026 Liberium. All rights reserved.',
 }: FooterProps) {
   const defaultSocialLinks = (
     <div style={{ display: 'flex', gap: '16px' }}>
@@ -142,7 +142,7 @@ export default function Footer({
                   color: 'var(--text-primary)',
                 }}
               >
-                Libarium
+                Liberium
               </span>
             </div>
             <p

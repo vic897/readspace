@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Digital Reading Platform",
+  title: "Liberium — Digital Reading Sanctuary",
   description:
-    "Discover, read, and discuss books with AI assistance. Your all-in-one digital reading companion.",
-  keywords: "books, reading, AI, community, library, digital reading",
+    "A calm, distraction-free digital reading platform combining multi-source book discovery, public-domain classics, AI reading assistance, and thoughtful communities.",
+  keywords: "books, reading, AI, community, library, digital reading, literature, Liberium",
   openGraph: {
-    title: "Digital Reading Platform",
-    description: "Discover, read, and discuss books with AI assistance.",
+    title: "Liberium — Digital Reading Sanctuary",
+    description: "Discover, read, and discuss books with quiet AI assistance in a calm digital sanctuary.",
     type: "website",
   },
 };

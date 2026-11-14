@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
       name: user.name,
     });
 
-    return successResponse({
+    const response = successResponse({
       token,
       user: {
         id: user._id.toString(),
@@ -42,6 +42,16 @@ export async function POST(req: NextRequest) {
         joinedCommunities: user.joinedCommunities.map((id: { toString(): string }) => id.toString()),
       },
     });
+
+    response.cookies.set("drp_token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 7 * 24 * 60 * 60, // 7 days
+    });
+
+    return response;
   } catch (err) {
     console.error("[Auth/Login]", err);
     return errorResponse("Internal server error", 500);

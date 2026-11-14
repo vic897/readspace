@@ -2,8 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, User } from 'lucide-react';
 import Button from './Button';
+import { useAuthStore } from '@/store';
+import AuthModal from '@/components/AuthModal';
 
 interface NavLink {
   label: string;
@@ -21,6 +23,7 @@ const DEFAULT_LINKS: NavLink[] = [
   { label: 'Discover', href: '/discover' },
   { label: 'Community', href: '/community' },
   { label: 'Library', href: '/library' },
+  { label: 'AI Assistant', href: '/chat' },
 ];
 
 export default function Navbar({
@@ -30,10 +33,18 @@ export default function Navbar({
   variant = 'landing',
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+
+  const { isAuthenticated, user, logout } = useAuthStore();
+
+  const handleLogout = () => {
+    logout();
+    document.cookie = "drp_token=; path=/; max-age=0";
+  };
 
   const defaultLogo = (
-    <Link href="/" style={{ textDecoration: 'none', display: 'flex', 
- alignItems: 'center', gap: '12px' }}>
+    <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px' }}>
       <div style={{
         width: '40px',
         height: '40px',
@@ -58,15 +69,42 @@ export default function Navbar({
           color: 'var(--text-primary)',
           lineHeight: 1.2,
           margin: 0,
-        }}>Libarium</p>
+        }}>Liberium</p>
       </div>
     </Link>
   );
 
-  const defaultCTA = (
+  const defaultCTA = isAuthenticated ? (
     <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-      <Button variant="ghost" size="sm">Sign In</Button>
-      <Button variant="primary" size="sm">Get Started</Button>
+      <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: 500 }}>
+        {user?.name ? `Hello, ${user.name.split(' ')[0]}` : 'Reader'}
+      </span>
+      <Button variant="outline" size="sm" onClick={handleLogout}>
+        Sign Out
+      </Button>
+    </div>
+  ) : (
+    <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          setAuthMode('login');
+          setAuthModalOpen(true);
+        }}
+      >
+        Sign In
+      </Button>
+      <Button
+        variant="primary"
+        size="sm"
+        onClick={() => {
+          setAuthMode('register');
+          setAuthModalOpen(true);
+        }}
+      >
+        Get Started
+      </Button>
     </div>
   );
 
@@ -93,7 +131,6 @@ export default function Navbar({
 
         {/* Desktop Navigation */}
         <div className="desktop-nav" style={{
-          display: 'none',
           alignItems: 'center',
           gap: '32px',
         }}>
@@ -121,9 +158,7 @@ export default function Navbar({
         </div>
 
         {/* Desktop CTA */}
-        <div className="desktop-cta" style={{
-          display: 'none',
-        }}>
+        <div className="desktop-cta">
           {ctaButtons || defaultCTA}
         </div>
 
@@ -132,7 +167,6 @@ export default function Navbar({
           className="mobile-menu-btn"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           style={{
-            display: 'block',
             background: 'none',
             border: 'none',
             cursor: 'pointer',
@@ -175,29 +209,13 @@ export default function Navbar({
           </div>
         </div>
       )}
-      <style>{`
-        @media (min-width: 768px) {
-          .desktop-nav {
-            display: flex !important;
-          }
-          .desktop-cta {
-            display: block !important;
-          }
-          .mobile-menu-btn {
-            display: none !important;
-          }
-        }
-        @media (max-width: 767px) {
-          .mobile-menu {
-            display: block !important;
-          }
-        }
-        @media (min-width: 768px) {
-          .mobile-menu {
-            display: none !important;
-          }
-        }
-      `}</style>
+
+      {/* Embedded Auth Modal */}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        initialMode={authMode}
+      />
     </nav>
   );
 }

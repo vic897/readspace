@@ -1,6 +1,6 @@
-# 📚 Digital Reading Platform
+# 📚 Liberium — Digital Reading Sanctuary
 
-A production-ready full-stack digital reading platform with AI assistance and real-time community chat.
+A distraction-free, full-stack digital reading platform combining multi-source book discovery, Project Gutenberg classics, dual-inference AI assistance, and real-time literary communities.
 
 ## ✨ Features
 
@@ -18,7 +18,7 @@ A production-ready full-stack digital reading platform with AI assistance and re
 - Supports **Ollama** (local LLM) and **Groq** (free cloud API)
 - Quick prompt suggestions to get started
 
-### 👥 Community (Mini Discord)
+### 👥 Literary Communities
 - Create and join reading communities
 - Real-time messaging via **Socket.io**
 - Message history persisted in MongoDB
@@ -37,7 +37,7 @@ A production-ready full-stack digital reading platform with AI assistance and re
 
 ```bash
 git clone <your-repo-url>
-cd digital-reading-platform
+cd liberium
 npm install
 ```
 

@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
+import mongoose from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import dbConnect from "@/lib/dbConnect";
 import Message from "@/models/Message";
+import Community from "@/models/Community";
 import { successResponse, errorResponse } from "@/lib/apiResponse";
 
 // GET /api/messages/[communityId] — fetch message history
@@ -14,7 +16,25 @@ export async function GET(
 
   try {
     const { communityId } = await params;
+    if (!communityId || !mongoose.isValidObjectId(communityId)) {
+      return errorResponse("Invalid community ID", 400);
+    }
+
     await dbConnect();
+
+    // Verify community exists and user is a member
+    const community = await Community.findById(communityId);
+    if (!community) return errorResponse("Community not found", 404);
+
+    const isMember = community.members?.some(
+      (m: mongoose.Types.ObjectId | string) => m.toString() === authUser.userId
+    );
+    if (!isMember) {
+      return errorResponse(
+        "Forbidden: You must join this community to view messages",
+        403
+      );
+    }
 
     const messages = await Message.find({ communityId })
       .sort({ timestamp: 1 })
@@ -46,12 +66,30 @@ export async function POST(
 
   try {
     const { communityId } = await params;
+    if (!communityId || !mongoose.isValidObjectId(communityId)) {
+      return errorResponse("Invalid community ID", 400);
+    }
+
     const { text } = await req.json();
 
     if (!text?.trim()) return errorResponse("Message text is required");
     if (text.length > 2000) return errorResponse("Message too long (max 2000 chars)");
 
     await dbConnect();
+
+    // Verify community exists and user is a member
+    const community = await Community.findById(communityId);
+    if (!community) return errorResponse("Community not found", 404);
+
+    const isMember = community.members?.some(
+      (m: mongoose.Types.ObjectId | string) => m.toString() === authUser.userId
+    );
+    if (!isMember) {
+      return errorResponse(
+        "Forbidden: You must join this community to send messages",
+        403
+      );
+    }
 
     const msg = await Message.create({
       communityId,
@@ -74,7 +112,7 @@ export async function POST(
       user,
     };
 
-    // Emit via Socket.io if available
+    // Authoritative single broadcast via Socket.io if available
     const globalIO = (global as unknown as { io?: import("socket.io").Server }).io;
     if (globalIO) {
       globalIO.to(communityId).emit("receive-message", formatted);

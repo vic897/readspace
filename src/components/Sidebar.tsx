@@ -67,7 +67,7 @@ export default function Sidebar({ onAuthClick }: SidebarProps) {
           style={{
             width: 36,
             height: 36,
-            background: "var(--gradient-purple)",
+            background: "var(--accent-walnut)",
             borderRadius: 10,
             display: "flex",
             alignItems: "center",
@@ -75,14 +75,14 @@ export default function Sidebar({ onAuthClick }: SidebarProps) {
             flexShrink: 0,
           }}
         >
-          <BookOpen size={20} color="white" />
+          <BookOpen size={20} color="var(--bg-ivory)" />
         </div>
         <div>
           <p style={{ fontWeight: 800, fontSize: 14, color: "var(--text-primary)", lineHeight: 1.2 }}>
-            ReadSpace
+            Liberium
           </p>
           <p style={{ fontSize: 10, color: "var(--text-muted)", letterSpacing: "0.5px", textTransform: "uppercase" }}>
-            Digital Library
+            Reading Sanctuary
           </p>
         </div>
       </Link>

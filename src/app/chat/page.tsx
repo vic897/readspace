@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import AppShell from "@/components/AppShell";
-import { useChatStore } from "@/store";
+import { useChatStore, useAuthStore } from "@/store";
 import {
   Bot,
   Send,
@@ -26,6 +26,7 @@ const QUICK_PROMPTS = [
 
 export default function ChatPage() {
   const { messages, isLoading, addMessage, setLoading, clearMessages } = useChatStore();
+  const { token, isAuthenticated } = useAuthStore();
   const [input, setInput] = useState("");
   const [context, setContext] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -37,6 +38,16 @@ export default function ChatPage() {
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || isLoading) return;
+
+    if (!isAuthenticated) {
+      addMessage({
+        id: Date.now().toString(),
+        role: "assistant",
+        content: "Please sign in to have a conversation with the Liberium AI Reading Assistant.",
+        timestamp: new Date(),
+      });
+      return;
+    }
 
     const userMsg = {
       id: Date.now().toString(),
@@ -54,11 +65,17 @@ export default function ChatPage() {
         content: m.content,
       }));
 
-      const { data } = await axios.post("/api/ai/chat", {
-        message: text.trim(),
-        context: context || undefined,
-        history,
-      });
+      const { data } = await axios.post(
+        "/api/ai/chat",
+        {
+          message: text.trim(),
+          context: context || undefined,
+          history,
+        },
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        }
+      );
 
       const aiMsg = {
         id: (Date.now() + 1).toString(),
@@ -67,11 +84,14 @@ export default function ChatPage() {
         timestamp: new Date(),
       };
       addMessage(aiMsg);
-    } catch {
+    } catch (err: any) {
+      const errorMsg =
+        err.response?.data?.error ||
+        "Sorry, I encountered an error connecting to the reading assistant. Please try again.";
       addMessage({
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: "Sorry, I encountered an error. Please try again.",
+        content: errorMsg,
         timestamp: new Date(),
       });
     } finally {

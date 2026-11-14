@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store";
 import Modal from "./Modal";
 import { Eye, EyeOff, Loader2, BookOpen, Mail, Lock, User } from "lucide-react";
@@ -9,16 +9,24 @@ import axios from "axios";
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialMode?: "login" | "register";
 }
 
-export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
-  const [mode, setMode] = useState<"login" | "register">("login");
+export default function AuthModal({ isOpen, onClose, initialMode = "login" }: AuthModalProps) {
+  const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const { setUser } = useAuthStore();
+
+  useEffect(() => {
+    if (isOpen) {
+      setMode(initialMode);
+      setError("");
+    }
+  }, [isOpen, initialMode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +44,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       const { data } = await axios.post(endpoint, payload);
       if (data.success) {
         setUser(data.data.user, data.data.token);
-        // Persist token in cookie for SSR auth
+        // Persist token in cookie for SSR auth compatibility
         document.cookie = `drp_token=${data.data.token}; path=/; max-age=604800; SameSite=Lax`;
         onClose();
       }
@@ -58,7 +66,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           style={{
             width: 56,
             height: 56,
-            background: "var(--gradient-purple)",
+            background: "var(--accent-walnut)",
             borderRadius: "16px",
             display: "flex",
             alignItems: "center",
@@ -66,15 +74,15 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             margin: "0 auto 16px",
           }}
         >
-          <BookOpen size={28} color="white" />
+          <BookOpen size={28} color="var(--bg-ivory)" />
         </div>
         <h2 style={{ fontSize: "24px", fontWeight: 700, marginBottom: "6px" }}>
-          {mode === "login" ? "Welcome back" : "Join the platform"}
+          {mode === "login" ? "Welcome back" : "Join Liberium"}
         </h2>
         <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>
           {mode === "login"
             ? "Sign in to your reading account"
-            : "Create your free reading account"}
+            : "Create your free Liberium account"}
         </p>
       </div>
 

@@ -115,7 +115,7 @@ const READING_FEATURES = [
 
 const TESTIMONIALS = [
   {
-    quote: 'Libarium has completely transformed how I read. The AI assistant helps me understand complex passages without breaking my flow.',
+    quote: 'Liberium has completely transformed how I read. The AI assistant helps me understand complex passages without breaking my flow.',
     author: 'Sarah Mitchell',
     role: 'Avid Reader',
   },

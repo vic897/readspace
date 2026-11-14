@@ -1,12 +1,14 @@
 {
-  "name": "002",
+  "name": "liberium",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-  "dev": "next dev --webpack",
-  "build": "next build",
-  "start": "node server.js"
-},
+    "dev": "next dev --webpack",
+    "dev:socket": "node server.js",
+    "build": "next build",
+    "start": "node server.js",
+    "lint": "next lint"
+  },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",

@@ -500,3 +500,28 @@ body {
   color: var(--accent-walnut);
   border: 1px solid var(--accent-bronze);
 }
+
+/* Responsive Navbar */
+.desktop-nav {
+  display: none;
+}
+
+.desktop-cta {
+  display: none;
+}
+
+.mobile-menu-btn {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .desktop-nav {
+    display: flex !important;
+  }
+  .desktop-cta {
+    display: flex !important;
+  }
+  .mobile-menu-btn {
+    display: none !important;
+  }
+}
